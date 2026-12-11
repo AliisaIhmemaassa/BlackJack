@@ -9,22 +9,47 @@ public class Game {
         int gCount = 0;
         int bet = 50;
 
-        Deck deck = new Deck();
-        deck.shuffle();
+        while (true) {
+            GH.printMenu(balance, gCount, bet, startMoney);
 
-        GH.printMenu(balance, gCount, bet, startMoney);
+            Scanner scanner = new Scanner(System.in);
+            String play = scanner.nextLine().trim();
+            if (play.isEmpty()) {play = "play";}
 
-        Scanner scanner = new Scanner(System.in);
-        String play = scanner.nextLine().trim();
-        if (play.isEmpty()) {play = "play";}
+            if (play.equals("play")) {
+                Deck deck = new Deck();
+                deck.shuffle();
 
-        if (play.equals("play")) {
-            ArrayList<Card> playerHand = deck.deal(8);
-            ArrayList<Card> dealerHand = deck.deal(2);
-            GH.printTable(playerHand, dealerHand);
+                ArrayList<Card> playerHand = deck.deal(2);
+                ArrayList<Card> dealerHand = deck.deal(2);
+                GH.printTable(playerHand, dealerHand, 1);
+
+                while (GH.countValue(playerHand) < 21) {
+                    System.out.println("HIT / STAND");
+                    String choice = scanner.nextLine().trim().toLowerCase();
+                    if (choice.isEmpty()) {choice = "hit";}
+
+                    if (choice.equals("hit")) {
+                        playerHand.add(deck.deal(1).get(0));
+                        GH.printTable(playerHand, dealerHand, 1);
+                    } else {break;}
+                }
+                GH.printTable(playerHand, dealerHand, 2);
+                
+                int Dscore = GH.countValue(dealerHand); int Pscore = GH.countValue(playerHand);
+                boolean cont = true;
+                if (Dscore == Pscore && Dscore > 16) {cont = false;}
+                while (Dscore < 18 && Pscore <= 21 && cont) {
+                    if (scanner.hasNextLine()) scanner.nextLine();
+                    dealerHand.add(deck.deal(1).get(0));
+                    GH.printTable(playerHand, dealerHand, 2);
+                    Dscore = GH.countValue(dealerHand);
+                    if (Dscore == Pscore && Dscore > 16) {cont = false;}
+                }
+                if (scanner.hasNextLine()) scanner.nextLine();
+                GH.printTable(playerHand, dealerHand, 3);
+                if (scanner.hasNextLine()) scanner.nextLine();
+            }
         }
-
-
-
     }
 }

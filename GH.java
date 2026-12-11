@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 /* -- GameHadlers -- */
 public class GH {
@@ -25,16 +26,14 @@ public class GH {
     }
 
     public static int countValue(ArrayList<Card> hand) {
-        int score = 0;    
-        for (Card c : hand) {
-            int val = c.getValue();
-            if (val == 1 && score + 11 <= 21) {
-                score += 11;
-            }
-            else if (val > 10) {
-                score += 10;
-            }
-            else {score += val;}
+        int score = 0;
+        boolean ace = false;
+        score = hand.stream()
+            .mapToInt(c -> c.getValue() > 10 ? 10 : c.getValue())
+            .sum();
+        if (hand.stream().anyMatch(c -> c.getValue() == 1)) { ace = true; }
+        if (score <= 10 && ace) {
+            score += 10;
         }
         return score;
     }
@@ -58,7 +57,7 @@ public class GH {
 
     /* -- Print Board ---------------------------------------------------------------- */
 
-    public static void printBoard(String D1, String D2, String P1, String P2, String Dt, String Pt) {
+    public static void printBoard(String D1, String D2, String P1, String P2, String Dt, String Pt, String S) {
         StringBuilder sb = new StringBuilder();
 
         String border = "+" + "-".repeat(totalWidth) + "+";
@@ -86,7 +85,7 @@ public class GH {
 
         // Spacing
         sb.append("|");
-        sb.append(" ".repeat(totalWidth));
+        sb.append(center(S, totalWidth));
         sb.append("|\n");
 
 
@@ -120,67 +119,84 @@ public class GH {
         String Pt = " ".repeat(edgePadding) + "BET: " + bet + "   MOONEY: " + balance;
         String D1 = ""; String D2 = "";
         String P1 = ""; String P2 = center("PLAY      QUIT", totalWidth);
-        printBoard(D1, D2, P1, P2, Dt, Pt);
+        printBoard(D1, D2, P1, P2, Dt, Pt, "");
     }
 
     /* -- Print Table ---------------------------------------------------------------- */
 
-    public static void printTable(ArrayList<Card> playerHand, ArrayList<Card> dealerHand) {
+    public static String[] generateHand(ArrayList<Card> Hand) {
+        String D1 = ""; String D2 = "";
+        int Du = Hand.size();
+
+        StringBuilder sb = new StringBuilder();
+        if (Du > 6) {
+            sb.append(" ".repeat(edgePadding));
+            for (int i = 6; i < Du; i++) {
+            sb.append(Hand.get(i).toString());
+            sb.append("  ");
+            }
+            D2 = sb.toString();
+            sb.delete(0, sb.length());
+            Du = 6;
+        }
+
+        sb.append(" ".repeat(edgePadding));
+        for (int i = 0; i < Du; i++) {
+        sb.append(Hand.get(i).toString());
+        sb.append(" ".repeat(cardPadding));
+        }
+        D1 = sb.toString();
+        sb.delete(0, sb.length());
+
+        return new String[] {D1,D2};
+    }
+
+    public static void printTable(ArrayList<Card> playerHand, ArrayList<Card> dealerHand, int phase) {
         int Dscore = countValue(dealerHand);
         int Pscore = countValue(playerHand);
-
+        String Dt = ""; String Pt = "";
 
         StringBuilder Dsb = new StringBuilder();
-        Dsb.append(" ".repeat(edgePadding) + "Dealer");
-        String Dt = appendToEnd(Dsb, String.valueOf(Dscore));
+        if (phase != 1) {
+            Dsb.append(" ".repeat(edgePadding) + "Dealer");
+            Dt = appendToEnd(Dsb, String.valueOf(Dscore));
+        } else {
+            Dsb.append(" ".repeat(edgePadding) + "Dealer");
+            Dt = appendToEnd(Dsb, String.valueOf(countValue(new ArrayList<Card> (List.of(dealerHand.getLast())))));
+        }
 
         StringBuilder Psb = new StringBuilder();
         Psb.append(" ".repeat(edgePadding) + "Player");
-        String Pt = appendToEnd(Psb, String.valueOf(Pscore));
+        Pt = appendToEnd(Psb, String.valueOf(Pscore));
 
         String D1 = ""; String D2 = "";
         String P1 = ""; String P2 = "";
+        String S = "";
 
-        StringBuilder tsb = new StringBuilder();
+        String[] D;
+        switch (phase) {
+            case 1:
+                D1 = " ".repeat(edgePadding) + "XX" + " ".repeat(cardPadding) + dealerHand.getLast().toString();
+                break;
+            case 2:
+                D = generateHand(dealerHand);
+                D1 = D[0]; D2 = D[1];
+                break;
+            case 3:
+                D = generateHand(dealerHand);
+                D1 = D[0]; D2 = D[1];
+                if (Dscore == Pscore && Dscore <= 21) {S = "TIE";}
+                else if (Dscore - Pscore > 0 && Dscore <= 21 && Pscore <= 21 || Pscore > 21) {S = "LOSS";}
+                else {S = "WIN";}
+                break;
+            default:
+                break;
+        }
+        
 
-        int Du = dealerHand.size();
-        if (Du > 6) {
-            tsb.append(" ".repeat(edgePadding));
-            for (int i = 6; i < Du; i++) {
-            tsb.append(dealerHand.get(i).toString());
-            tsb.append("  ");
-            }
-            D2 = tsb.toString();
-            tsb.delete(0, tsb.length());
-            Du = 6;
-        }
-        tsb.append(" ".repeat(edgePadding));
-        for (int i = 0; i < Du; i++) {
-        tsb.append(dealerHand.get(i).toString());
-        tsb.append("  ");
-        }
-        D1 = tsb.toString();
-        tsb.delete(0, tsb.length());
+        String[] P = generateHand(playerHand);
+        P1 = P[0]; P2 = P[1];
 
-        int Pu = playerHand.size();
-        if (Pu > 6) {
-            tsb.append(" ".repeat(edgePadding));
-            for (int i = 6; i < Pu; i++) {
-            tsb.append(playerHand.get(i).toString());
-            tsb.append("  ");
-            }
-            P2 = tsb.toString();
-            tsb.delete(0, tsb.length());
-            Pu = 6;
-        }
-        tsb.append(" ".repeat(edgePadding));
-        for (int i = 0; i < Pu; i++) {
-        tsb.append(playerHand.get(i).toString());
-        tsb.append("  ");
-        }
-        P1 = tsb.toString();
-        tsb.delete(0, tsb.length());
-
-        printBoard(D1, D2, P1, P2, Dt, Pt);
+        printBoard(D1, D2, P1, P2, Dt, Pt, S);
     }
 }
