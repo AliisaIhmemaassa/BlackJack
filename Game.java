@@ -35,21 +35,30 @@ public class Game {
                     } else {break;}
                 }
                 GH.printTable(playerHand, dealerHand, 2);
-                
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+
                 int Dscore = GH.countValue(dealerHand); int Pscore = GH.countValue(playerHand);
                 boolean cont = true;
                 if (Dscore == Pscore && Dscore > 16) {cont = false;}
-                while (Dscore < 18 && Pscore <= 21 && cont) {
-                    if (scanner.hasNextLine()) scanner.nextLine();
+                while (Dscore < 18 && Pscore <= 21 && cont && !(Dscore > Pscore)) {
                     dealerHand.add(deck.deal(1).get(0));
                     GH.printTable(playerHand, dealerHand, 2);
                     Dscore = GH.countValue(dealerHand);
                     if (Dscore == Pscore && Dscore > 16) {cont = false;}
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
                 }
-                if (scanner.hasNextLine()) scanner.nextLine();
                 GH.printTable(playerHand, dealerHand, 3);
                 if (scanner.hasNextLine()) scanner.nextLine();
             }
+            else {break;}
         }
     }
 }
