@@ -32,7 +32,7 @@ public class GH {
             .mapToInt(c -> c.getValue() > 10 ? 10 : c.getValue())
             .sum();
         if (hand.stream().anyMatch(c -> c.getValue() == 1)) { ace = true; }
-        if (score <= 10 && ace) {
+        if (score <= 11 && ace) {
             score += 10;
         }
         return score;
