@@ -116,7 +116,7 @@ public class GH {
 
     public static void printMenu(int balance, int gCount, int bet, int startMoney) {
         String Dt = center("BLACKJACK", totalWidth);
-        String Pt = " ".repeat(edgePadding) + "BET: " + bet + "   MOONEY: " + balance;
+        String Pt = " ".repeat(edgePadding) + "BET: " + bet + "   MONEY: " + balance;
         String D1 = ""; String D2 = "";
         String P1 = ""; String P2 = center("PLAY      QUIT", totalWidth);
         printBoard(D1, D2, P1, P2, Dt, Pt, "");
@@ -182,13 +182,14 @@ public class GH {
                 D = generateHand(dealerHand);
                 D1 = D[0]; D2 = D[1];
                 break;
-            case 3, 4 ,5:
+            case 3, 4, 5, 6:
                 D = generateHand(dealerHand);
                 D1 = D[0]; D2 = D[1];
                 switch (phase) {
                     case 3 -> S = "TIE";
                     case 4 -> S = "LOSS";
                     case 5 -> S = "WIN";
+                    case 6 -> S = "BLACKJACK";
                 }
                 break;
 
@@ -207,7 +208,8 @@ public class GH {
         int Dscore = countValue(dealerHand);
         int Pscore = countValue(playerHand);
         int S = 0;
-        if (Dscore == Pscore && Dscore <= 21) {S = 3;}
+        if (playerHand.size() == 2 && Pscore == 21) {S = 6;}
+        else if (Dscore == Pscore && Dscore <= 21) {S = 3;}
         else if (Dscore - Pscore > 0 && Dscore <= 21 && Pscore <= 21 || Pscore > 21) {S = 4;}
         else {S = 5;}
         return S;

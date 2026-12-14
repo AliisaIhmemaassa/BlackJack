@@ -222,8 +222,8 @@ class GHTest {
         String out = capture(() -> GH.printMenu(150, 0, 50, 150));
 
         assertTrue(out.contains("BLACKJACK"));
-        assertTrue(out.contains("BET: 50"));
-        assertTrue(out.contains("MOONEY: 150"));
+        assertTrue(out.contains("BET: 10"));
+        assertTrue(out.contains("MONEY: 120"));
         assertTrue(out.contains("PLAY      QUIT"));
     }
 

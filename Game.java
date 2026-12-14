@@ -3,32 +3,42 @@ import java.util.Scanner;
 
 public class Game {
 
+    public static void pause(int timeMs) {
+        try {
+            Thread.sleep(timeMs);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    public static void clearInput() {
+        try {
+            while (System.in.available() > 0) {
+                System.in.read();
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     public static void dealerHits(ArrayList<Card> playerHand, ArrayList<Card> dealerHand, Deck deck) {
         int Dscore = GH.countValue(dealerHand); int Pscore = GH.countValue(playerHand);
         boolean cont = true;
         if (Dscore == Pscore && Dscore > 16) {cont = false;}
         while (Dscore < 18 && Pscore <= 21 && cont && !(Dscore > Pscore)) {
+            pause(1500);
             dealerHand.add(deck.deal(1).get(0));
             GH.printTable(playerHand, dealerHand, 2);
             Dscore = GH.countValue(dealerHand);
             if (Dscore == Pscore && Dscore > 16) {cont = false;}
-            try {
-                Thread.sleep(1500);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
         }
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        pause(1500);
     }
     public static void main(String[] args) {
-        int startMoney = 150;
+        int startMoney = 120;
         int balance = startMoney;
         int gCount = 0;
-        int bet = 50;
+        int bet = 10;
 
         while (true) {
             GH.printMenu(balance, gCount, bet, startMoney);
@@ -59,12 +69,9 @@ public class Game {
                         GH.printTable(playerHand, dealerHand, 1);
                     } else {break;}
                 }
+                pause(1000);
                 GH.printTable(playerHand, dealerHand, 2);
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+                pause(1000);
 
                 dealerHits(playerHand, dealerHand, deck);
 
@@ -75,7 +82,9 @@ public class Game {
                 }
 
                 GH.printTable(playerHand, dealerHand, W);
-                if (scanner.hasNextLine()) scanner.nextLine();
+
+                pause(1500);
+                clearInput();
             }
             else {break;}
         }
