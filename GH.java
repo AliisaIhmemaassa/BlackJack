@@ -182,13 +182,16 @@ public class GH {
                 D = generateHand(dealerHand);
                 D1 = D[0]; D2 = D[1];
                 break;
-            case 3:
+            case 3, 4 ,5:
                 D = generateHand(dealerHand);
                 D1 = D[0]; D2 = D[1];
-                if (Dscore == Pscore && Dscore <= 21) {S = "TIE";}
-                else if (Dscore - Pscore > 0 && Dscore <= 21 && Pscore <= 21 || Pscore > 21) {S = "LOSS";}
-                else {S = "WIN";}
+                switch (phase) {
+                    case 3 -> S = "TIE";
+                    case 4 -> S = "LOSS";
+                    case 5 -> S = "WIN";
+                }
                 break;
+
             default:
                 break;
         }
@@ -198,5 +201,15 @@ public class GH {
         P1 = P[0]; P2 = P[1];
 
         printBoard(D1, D2, P1, P2, Dt, Pt, S);
+    }
+
+    public static int determineWin(ArrayList<Card> playerHand, ArrayList<Card> dealerHand) {
+        int Dscore = countValue(dealerHand);
+        int Pscore = countValue(playerHand);
+        int S = 0;
+        if (Dscore == Pscore && Dscore <= 21) {S = 3;}
+        else if (Dscore - Pscore > 0 && Dscore <= 21 && Pscore <= 21 || Pscore > 21) {S = 4;}
+        else {S = 5;}
+        return S;
     }
 }
